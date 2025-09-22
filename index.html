@@ -1,0 +1,151 @@
+<!doctype html>
+
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Claim ₹30 — Exact Design</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg-a:#00d4c6;
+      --bg-b:#8b5cf6;
+      --card-bg:#0b1720;
+      --card-grad:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      --accent:#32d583;
+    }
+    *{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial;}
+    html,body{height:100%;margin:0}
+    body{display:flex;align-items:center;justify-content:center;padding:36px;background:radial-gradient(1200px 600px at 10% 10%, rgba(255,255,255,0.03), transparent), linear-gradient(180deg,var(--bg-a),var(--bg-b));}.wrap{width:380px;max-width:96vw}
+.card{background:var(--card-bg);background-image:var(--card-grad);border-radius:22px;padding:28px;border:1px solid rgba(255,255,255,0.04);box-shadow:0 20px 50px rgba(11,20,32,0.6), inset 0 1px 0 rgba(255,255,255,0.02);color:#e6f7f7;position:relative;overflow:hidden}
+.card:before{content:"";position:absolute;inset:0;border-radius:22px;pointer-events:none;box-shadow:0 0 80px rgba(139,92,246,0.12) inset}
+
+h1{font-size:36px;margin:0;text-align:center;font-weight:800;letter-spacing:0.6px;text-shadow:0 6px 18px rgba(0,0,0,0.6)}
+p.lead{margin:8px 0 18px;text-align:center;color:rgba(230,238,249,0.6);font-size:14px}
+
+.input{display:block;width:100%;padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);background:rgba(255,255,255,0.02);color:#dff8f2;font-size:15px;outline:none}
+.input::placeholder{color:rgba(220,240,235,0.18)}
+
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px;max-height:360px;overflow:auto;padding-right:6px}
+.grid::-webkit-scrollbar{width:8px}
+.grid::-webkit-scrollbar-thumb{background:rgba(0,0,0,0.25);border-radius:6px}
+
+.ch{background:rgba(255,255,255,0.02);padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none;transition:all .22s}
+.ch .radio{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,0.12);display:grid;place-items:center;flex-shrink:0;background:transparent}
+.ch span{font-weight:700;color:rgba(230,238,249,0.9)}
+
+.ch.checked{transform:translateY(-2px);background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-color:rgba(0,0,0,0.15);box-shadow:0 10px 30px rgba(0,0,0,0.45), 0 0 0 4px rgba(50,213,131,0.06) inset}
+.ch.checked .radio{background:#fff;border-color:transparent}
+.ch.checked span{color:#05261f}
+
+.btn{margin-top:18px;width:100%;padding:14px;border-radius:12px;border:none;font-weight:800;background:rgba(255,255,255,0.06);color:rgba(230,238,249,0.7);cursor:not-allowed;letter-spacing:0.6px}
+.btn.ready{background:linear-gradient(90deg,var(--accent),#7be2b0);color:#042617;cursor:pointer;box-shadow:0 12px 30px rgba(50,213,131,0.18)}
+
+.small{font-size:13px;color:rgba(230,238,249,0.5);text-align:center;margin-top:12px}
+
+.overlay{position:fixed;inset:0;background:linear-gradient(0deg, rgba(3,7,14,0.6), rgba(3,7,14,0.6));display:none;align-items:center;justify-content:center;padding:20px}
+.overlay.show{display:flex}
+.modal{background:linear-gradient(180deg,#07121a,#0d1924);padding:18px;border-radius:12px;color:#e6eef9;min-width:280px;text-align:center;border:1px solid rgba(255,255,255,0.03);box-shadow:0 30px 60px rgba(2,6,23,0.7)}
+.loading{height:8px;background:rgba(255,255,255,0.04);border-radius:10px;overflow:hidden;margin-top:12px}
+.loading > i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#34d399,#60a5fa);animation:load 2s linear forwards}
+@keyframes load{to{width:100%}}
+
+@media (max-width:420px){.card{padding:20px;border-radius:18px}h1{font-size:30px}}
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" role="main">
+      <h1>Claim ₹30</h1>
+      <p class="lead">Enter UPI ID and join all channels to unlock.</p><input id="upi" class="input" placeholder="yourname@upi" aria-label="UPI ID" />
+
+  <div class="grid" id="channels" aria-live="polite">
+  </div>
+
+  <button id="getReward" class="btn" disabled>GET REWARD</button>
+  <div class="small">* Tap each channel to "join". All channels must be marked to claim.</div>
+</div>
+
+  </div>  <div class="overlay" id="overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div id="modalText">Submitting your request...</div>
+      <div class="loading" aria-hidden="true"><i></i></div>
+      <div style="margin-top:14px"><button id="modalOk" style="padding:8px 12px;border-radius:8px;border:none;background:#fff;color:#111;display:none">OK</button></div>
+    </div>
+  </div>  <script>
+    const channels = [
+      {title:'Channel 1', url:'https://t.me/example1'},
+      {title:'Channel 2', url:'https://t.me/example2'},
+      {title:'Channel 3', url:'https://t.me/example3'},
+      {title:'FREE UPI CLAIM', url:'https://t.me/example4'},
+      {title:'Channel 4', url:'https://t.me/example5'},
+      {title:'Channel 5', url:'https://t.me/example6'},
+      {title:'Channel 6', url:'https://t.me/example7'},
+      {title:'Channel 7', url:'https://t.me/example8'},
+      {title:'Channel 8', url:'https://t.me/example9'},
+      {title:'FREE UPI 3K', url:'https://t.me/example10'}
+    ];
+
+    const grid = document.getElementById('channels');
+    const upi = document.getElementById('upi');
+    const btn = document.getElementById('getReward');
+    const overlay = document.getElementById('overlay');
+    const modalText = document.getElementById('modalText');
+    const modalOk = document.getElementById('modalOk');
+
+    channels.forEach((c,i)=>{
+      const tile = document.createElement('div');
+      tile.className='ch';
+      tile.innerHTML = `
+        <div class="radio" aria-hidden="true"></div>
+        <span>${c.title}</span>
+      `;
+      tile.dataset.checked='false';
+
+      tile.addEventListener('click', ()=>{
+        window.open(c.url,'_blank');
+        tile.classList.add('checked');
+        tile.dataset.checked='true';
+        tile.querySelector('.radio').innerHTML = '&#10003;';
+        checkReady();
+      });
+
+      grid.appendChild(tile);
+    });
+
+    function isUpiValid(v){
+      return /^[\w.-]{2,}@\w{2,}$/i.test(v.trim());
+    }
+
+    function checkReady(){
+      const tiles = Array.from(document.querySelectorAll('.ch'));
+      const allChecked = tiles.every(t=>t.dataset.checked==='true');
+      if(allChecked && isUpiValid(upi.value)){
+        btn.classList.add('ready');
+        btn.disabled=false;
+      } else {
+        btn.classList.remove('ready');
+        btn.disabled=true;
+      }
+    }
+
+    upi.addEventListener('input',checkReady);
+
+    btn.addEventListener('click', ()=>{
+      if(!isUpiValid(upi.value)) return alert('Enter a valid UPI like yourname@upi');
+      overlay.classList.add('show');
+      overlay.setAttribute('aria-hidden','false');
+      modalText.textContent = `Submitting your request for ₹30...`;
+
+      setTimeout(()=>{
+        modalText.textContent = `Your request for ₹30 has been submitted!`;
+        document.querySelector('.loading i').style.width='100%';
+        modalOk.style.display='inline-block';
+      },1200);
+    });
+
+    modalOk.addEventListener('click', ()=>{overlay.classList.remove('show');overlay.setAttribute('aria-hidden','true')});
+    document.addEventListener('keydown', e=>{if(e.key==='Escape')overlay.classList.remove('show')});
+  </script></body>
+  </html>
